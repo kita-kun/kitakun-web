@@ -1,0 +1,541 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>北くんweb</title>
+<meta name="description" content="北くんがつくったWebアプリのアーカイブ。作品名や技術、あいうえお順の索引から探せます。">
+<meta property="og:title" content="北くんweb">
+<meta property="og:description" content="北くんがつくったWebアプリのアーカイブ。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://kita-kun.github.io/kitakun-web/">
+<style>body{margin:0}[hidden]{display:none!important}img{max-width:100%}</style>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a student developer's release archive. Oversized wordmark hero, one-line filter rail,
+   works listed as numbered rows like a changelog / index — type does the work, no boxes. */
+:root {
+  --bg: #f3f4f6;
+  --surface: #ffffff;
+  --ink: #0f1115;
+  --muted: #6a7080;
+  --line: #d9dce3;
+  --accent: #3446ff;      /* release blue */
+  --accent-soft: #e3e6ff;
+  --mark: #d9ddff;
+  --danger: #e0412f;
+  --ok: #12a05c;
+  --warn: #d98a07;
+  --font-display: "Unbounded", "Zen Kaku Gothic New", system-ui, sans-serif;
+  --font-body: "Zen Kaku Gothic New", "Hiragino Sans", "Yu Gothic", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0c0e12; --surface: #14171d; --ink: #eef0f5; --muted: #8b92a3; --line: #252a33;
+    --accent: #8d98ff; --accent-soft: #1d2246; --mark: #2a3170; --danger: #ff8070; --ok: #4fd08f; --warn: #f0b247; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0c0e12; --surface: #14171d; --ink: #eef0f5; --muted: #8b92a3; --line: #252a33;
+  --accent: #8d98ff; --accent-soft: #1d2246; --mark: #2a3170; --danger: #ff8070; --ok: #4fd08f; --warn: #f0b247; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.7; -webkit-font-smoothing: antialiased; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+button, input, select, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+::selection { background: var(--accent); color: #fff; }
+.wrap { max-width: 1120px; margin: 0 auto; padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); }
+
+/* ---- top bar ---- */
+header.top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: color-mix(in srgb, var(--bg) 86%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
+header.top .wrap { display: flex; align-items: center; gap: 20px; padding-block: 12px; flex-wrap: wrap; }
+.brand { font-family: var(--font-display); font-weight: 800; font-size: 1rem; letter-spacing: -.01em; white-space: nowrap; display: flex; align-items: center; gap: 8px; }
+.brand .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+.search { flex: 1 1 300px; display: flex; align-items: center; gap: 10px; background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 0 14px; min-width: 0; transition: border-color .15s; }
+.search:focus-within { border-color: var(--accent); }
+.search svg { flex: none; color: var(--muted); }
+.search input { flex: 1; border: 0; background: transparent; padding: 9px 0; outline: none; min-width: 0; font-size: .95rem; }
+.search kbd { font-family: var(--font-mono); font-size: .7rem; color: var(--muted); border: 1px solid var(--line); border-radius: 5px; padding: 0 6px; }
+.btn { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 8px 18px; cursor: pointer; white-space: nowrap; font-size: .9rem; transition: background .15s, border-color .15s; }
+.btn:hover { border-color: var(--ink); }
+.btn.primary { background: var(--ink); border-color: var(--ink); color: var(--bg); font-weight: 700; }
+.btn.primary:hover { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn.danger { color: var(--danger); border-color: var(--danger); }
+.btn.small { padding: 3px 12px; font-size: .82rem; }
+
+/* ---- hero ---- */
+.cover { padding-block: 56px 36px; }
+.eyebrow { font-family: var(--font-mono); font-size: .76rem; color: var(--muted); letter-spacing: .04em; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 0 0 18px; }
+.eyebrow .live { display: inline-flex; align-items: center; gap: 6px; color: var(--ok); }
+.eyebrow .live::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; animation: pulse 2s ease-in-out infinite; }
+@keyframes pulse { 50% { opacity: .3; } }
+.wordmark { font-family: var(--font-display); font-weight: 800; font-size: clamp(2.6rem, 9vw, 6.4rem); line-height: .95; letter-spacing: -.045em; margin: 0; }
+.wordmark .accent { color: var(--accent); }
+.cover-foot { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 28px; align-items: end; margin-top: 28px; }
+.lead { margin: 0; max-width: 34em; font-size: 1.05rem; color: var(--ink); text-wrap: pretty; }
+.lead .sub { display: block; color: var(--muted); font-size: .9rem; margin-top: 4px; }
+.stats { display: flex; gap: 28px; flex-wrap: wrap; }
+.stat b { display: block; font-family: var(--font-display); font-weight: 600; font-size: 1.8rem; line-height: 1; font-variant-numeric: tabular-nums; letter-spacing: -.03em; }
+.stat span { font-family: var(--font-mono); font-size: .7rem; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
+
+/* ---- filter rail ---- */
+main .wrap { padding-block: 0 80px; }
+.rail { display: flex; gap: 8px 24px; flex-wrap: wrap; align-items: center; padding-block: 14px; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--line); }
+.rail h2 { font-family: var(--font-mono); font-size: .7rem; letter-spacing: .1em; color: var(--muted); margin: 0; font-weight: 500; text-transform: uppercase; }
+.railgroup { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.cats { display: flex; gap: 4px; flex-wrap: wrap; }
+.cat { display: inline-flex; gap: 6px; align-items: baseline; border: 1px solid transparent; background: transparent; padding: 3px 12px; border-radius: 999px; cursor: pointer; font-size: .88rem; }
+.cat:hover { border-color: var(--line); }
+.cat[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+.cat .n { font-family: var(--font-mono); font-size: .7rem; opacity: .6; font-variant-numeric: tabular-nums; }
+.rail .spacer { flex: 1; }
+.rail select { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 4px 12px; font-size: .85rem; }
+#tags { display: none; }
+
+.listhead { display: flex; align-items: baseline; gap: 10px; padding-block: 18px 6px; }
+.listhead h2 { margin: 0; font-family: var(--font-mono); font-size: .72rem; letter-spacing: .1em; color: var(--muted); font-weight: 500; text-transform: uppercase; }
+.count { color: var(--ink); }
+.activefilters { display: flex; gap: 6px; flex-wrap: wrap; }
+
+/* ---- works gallery ---- */
+.list { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 28px 22px; padding-top: 6px; min-width: 0; }
+.card { position: relative; display: flex; flex-direction: column; min-width: 0; border-radius: 16px; background: var(--surface); border: 1px solid var(--line); overflow: hidden; transition: transform .25s cubic-bezier(.2,.8,.2,1), box-shadow .25s, border-color .25s; }
+.card:hover { transform: translateY(-4px); border-color: var(--ink); box-shadow: 0 22px 40px -24px rgba(15, 17, 30, .45); }
+.card:focus-within { border-color: var(--accent); }
+.shot { position: relative; aspect-ratio: 16 / 10; max-width: 100%; overflow: hidden; background: var(--bg); border-bottom: 1px solid var(--line); }
+.shot img { width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block; transition: transform .5s cubic-bezier(.2,.8,.2,1); }
+.card:hover .shot img { transform: scale(1.04); }
+.cover-art { position: absolute; inset: 0; display: grid; place-items: center; overflow: hidden; }
+.cover-art .big { font-family: var(--font-display); font-weight: 800; font-size: 5.5rem; line-height: 1; color: rgba(255,255,255,.92); letter-spacing: -.04em; text-shadow: 0 10px 30px rgba(0,0,0,.18); }
+.cover-art::before, .cover-art::after { content: ""; position: absolute; border-radius: 50%; background: rgba(255,255,255,.14); }
+.cover-art::before { width: 70%; aspect-ratio: 1; right: -18%; top: -30%; }
+.cover-art::after { width: 45%; aspect-ratio: 1; left: -10%; bottom: -25%; }
+.go { position: absolute; right: 12px; bottom: 12px; display: inline-flex; align-items: center; gap: 6px; background: var(--ink); color: var(--bg); font-size: .78rem; font-weight: 700; padding: 6px 12px; border-radius: 999px; opacity: 0; transform: translateY(6px); transition: opacity .2s, transform .2s; }
+.card:hover .go, .card:focus-within .go { opacity: 1; transform: none; }
+.shot .badges { position: absolute; left: 12px; top: 12px; display: flex; gap: 6px; }
+.badge { display: inline-flex; align-items: center; gap: 6px; background: var(--surface); color: var(--ink); font-family: var(--font-mono); font-size: .68rem; letter-spacing: .04em; text-transform: uppercase; padding: 3px 10px; border-radius: 999px; box-shadow: 0 2px 8px rgba(0,0,0,.12); }
+.badge::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.badge.st-live::before { background: var(--ok); }
+.badge.st-dev::before { background: var(--warn); }
+.badge.st-off::before { background: var(--muted); }
+.badge.st-priv { color: var(--danger); }
+.cbody { padding: 16px 18px 18px; display: grid; gap: 6px; flex: 1; align-content: start; }
+.ctop { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.title { font-family: var(--font-body); font-weight: 700; font-size: 1.18rem; color: var(--ink); text-decoration: none; overflow-wrap: anywhere; line-height: 1.4; }
+.title::after { content: ""; position: absolute; inset: 0; z-index: 1; }
+.title:focus-visible { outline: none; }
+.card:hover .title { color: var(--accent); }
+.domain { font-family: var(--font-mono); font-size: .72rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.desc { margin: 0; color: var(--muted); overflow-wrap: anywhere; font-size: .9rem; line-height: 1.65; }
+.meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 6px; position: relative; z-index: 2; }
+.chip { border: 1px solid var(--line); background: transparent; border-radius: 999px; padding: 0 10px; font-family: var(--font-mono); font-size: .7rem; cursor: pointer; color: var(--muted); line-height: 1.9; }
+.chip:hover { border-color: var(--ink); color: var(--ink); }
+.chip.cat-chip { font-family: var(--font-body); background: var(--accent-soft); border-color: transparent; color: var(--accent); font-weight: 700; }
+.chip.on { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.src { position: relative; z-index: 2; font-family: var(--font-mono); font-size: .7rem; color: var(--muted); text-decoration: none; margin-left: auto; }
+.src:hover { color: var(--accent); }
+mark { background: var(--mark); color: inherit; border-radius: 3px; padding: 0 2px; }
+
+/* ---- 50-on index ---- */
+.index { padding-block: 8px 36px; }
+.index-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; border-top: 1px solid var(--ink); padding-top: 14px; margin-bottom: 14px; }
+.index-head h2 { margin: 0; font-family: var(--font-mono); font-size: .72rem; letter-spacing: .1em; color: var(--muted); font-weight: 500; text-transform: uppercase; }
+.index-head p { margin: 0; font-size: .8rem; color: var(--muted); }
+.gojuon { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0; border-left: 1px solid var(--line); border-top: 1px solid var(--line); }
+.gyo { border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 12px 14px 14px; min-width: 0; background: var(--surface); }
+.gyo.none { background: transparent; }
+.gyo h3 { margin: 0 0 6px; display: flex; align-items: baseline; gap: 8px; font-family: var(--font-display); font-weight: 600; font-size: 1.5rem; line-height: 1; letter-spacing: -.02em; }
+.gyo h3 small { font-family: var(--font-mono); font-weight: 400; font-size: .66rem; color: var(--muted); letter-spacing: .06em; }
+.gyo.none h3 { color: var(--line); }
+.gyo ul { list-style: disc; margin: 0; padding: 0 0 0 1.1em; display: grid; gap: 4px; }
+.gyo li { padding-left: 2px; }
+.gyo li::marker { color: var(--accent); }
+.jump { display: block; width: 100%; text-align: left; border: 0; background: transparent; padding: 2px 0; cursor: pointer; font-size: .9rem; line-height: 1.45; color: var(--accent); overflow-wrap: anywhere; }
+.jump .t { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; text-decoration-color: color-mix(in srgb, var(--accent) 45%, transparent); }
+.jump .yomi { display: block; font-family: var(--font-mono); font-size: .62rem; color: var(--muted); letter-spacing: .02em; }
+.jump:hover .t, .jump:focus-visible .t { text-decoration-color: var(--accent); text-decoration-thickness: 2px; }
+.jump .lock { color: var(--danger); font-size: .7rem; margin-left: 4px; }
+.card { scroll-margin-top: 96px; }
+.card.flash { animation: flash 1.6s ease-out; }
+@keyframes flash { 0%, 30% { border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft), 0 22px 40px -24px rgba(15,17,30,.45); } 100% { box-shadow: none; } }
+@media (max-width: 760px) { .gojuon { grid-template-columns: repeat(2, minmax(0, 1fr)); } .gyo.none { display: none; } }
+
+.empty { grid-column: 1 / -1; padding: 64px 24px; text-align: center; color: var(--muted); border-bottom: 1px solid var(--line); }
+.empty strong { display: block; color: var(--ink); font-size: 1.1rem; margin-bottom: 4px; }
+.status { font-family: var(--font-mono); font-size: .74rem; color: var(--muted); margin-top: 18px; }
+
+/* ---- form ---- */
+dialog { border: 1px solid var(--line); border-radius: 18px; padding: 0; background: var(--surface); color: var(--ink); width: min(540px, calc(100vw - 32px)); box-shadow: 0 30px 80px -20px rgba(10, 14, 30, .45); }
+dialog::backdrop { background: rgba(8, 10, 20, .5); backdrop-filter: blur(3px); }
+dialog form { display: grid; gap: 14px; padding: 26px; }
+dialog h3 { margin: 0 0 4px; font-family: var(--font-display); font-weight: 600; font-size: 1.25rem; letter-spacing: -.02em; }
+label { display: grid; gap: 5px; font-size: .8rem; color: var(--muted); }
+label input, label textarea, label select { border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; background: var(--bg); color: var(--ink); font-size: .95rem; width: 100%; }
+label input:focus, label textarea:focus, label select:focus { border-color: var(--accent); outline: none; }
+label textarea { resize: vertical; min-height: 72px; }
+label.check { display: flex; align-items: center; gap: 8px; color: var(--ink); font-size: .9rem; cursor: pointer; }
+label.check input { width: auto; accent-color: var(--accent); }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.formfoot { display: flex; justify-content: flex-end; gap: 10px; margin-top: 4px; }
+.err { color: var(--danger); font-size: .85rem; min-height: 1.2em; margin: 0; }
+
+@media (max-width: 760px) {
+  .cover { padding-block: 36px 24px; }
+  .cover-foot { grid-template-columns: 1fr; gap: 22px; }
+  .stats { gap: 22px; }
+  .rail { gap: 10px; }
+  .railgroup { width: 100%; }
+  .railgroup h2 { width: 4.5em; flex: none; }
+  .cats { flex-wrap: nowrap; overflow-x: auto; }
+  .cat { flex: none; }
+  .rail .spacer { display: none; }
+  .list { grid-template-columns: 1fr; gap: 20px; }
+  .go { opacity: 1; transform: none; }
+  .row2 { grid-template-columns: 1fr; }
+  .search kbd { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+
+</head>
+<body>
+<script type="application/json" id="apps-data">[
+ {
+  "category": "ツール",
+  "createdAt": 1795800000000,
+  "description": "思いついたことをすぐ書きとめられる、シンプルなメモ帳アプリ。タグと検索で探せて、入力音も鳴る。",
+  "madeAt": "2026-11",
+  "repo": "https://github.com/kita-kun/kakitom-app",
+  "status": "live",
+  "tags": [
+   "メモ",
+   "検索",
+   "GitHub Pages"
+  ],
+  "thumb": "kakitom-app.jpg",
+  "title": "かきとめ帳",
+  "updatedAt": 1795800000000,
+  "url": "https://kita-kun.github.io/kakitom-app/",
+  "yomi": "かきとめちょう",
+  "id": "kakitom-app"
+ },
+ {
+  "category": "ツール",
+  "createdAt": 1795700000000,
+  "description": "動画・音声ファイルや再生中の音をブラウザ内のWhisperで文字起こし。テキストやSRT字幕で保存できる。",
+  "madeAt": "2026-11",
+  "repo": "https://github.com/kita-kun/mojiokosi-app",
+  "status": "live",
+  "tags": [
+   "Whisper",
+   "文字起こし",
+   "字幕",
+   "AI",
+   "GitHub Pages"
+  ],
+  "thumb": "mojiokosi-app.jpg",
+  "title": "動画の文字起こし",
+  "updatedAt": 1795700000000,
+  "url": "https://kita-kun.github.io/mojiokosi-app/",
+  "yomi": "どうがのもじおこし",
+  "id": "mojiokosi-app"
+ },
+ {
+  "category": "ツール",
+  "createdAt": 1795500000000,
+  "description": "ゴールの時刻から逆算して、残り時間を見ながら準備できるタイマー。Googleログインで記録・バッジを端末間で同期。",
+  "madeAt": "2026-11",
+  "repo": "https://github.com/kita-kun/timer-app",
+  "status": "live",
+  "tags": [
+   "タイマー",
+   "Googleログイン",
+   "スマホ対応",
+   "GitHub Pages"
+  ],
+  "thumb": "timer-app.jpg",
+  "title": "逆算タイマー",
+  "updatedAt": 1795500000000,
+  "url": "https://kita-kun.github.io/timer-app/",
+  "yomi": "ぎゃくさんたいまー",
+  "id": "timer-app"
+ },
+ {
+  "category": "学習",
+  "createdAt": 1795600000000,
+  "description": "本番と同じ量のリーディング100問と、頻出単語100語・熟語50個を学べるオリジナル問題集。",
+  "madeAt": "2026-11",
+  "repo": "https://github.com/kita-kun/toiec-sample-app",
+  "status": "live",
+  "tags": [
+   "英語",
+   "TOEIC",
+   "GitHub Pages"
+  ],
+  "thumb": "toiec-sample-app.jpg",
+  "title": "TOEIC形式 練習問題",
+  "updatedAt": 1795600000000,
+  "url": "https://kita-kun.github.io/toiec-sample-app/",
+  "yomi": "とーいっくけいしき れんしゅうもんだい",
+  "id": "toiec-sample-app"
+ }
+]</script>
+<header class="top">
+  <div class="wrap">
+    <div class="brand"><span class="dot" aria-hidden="true"></span>KITA-KUN WEB</div>
+    <div class="search">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+      <input id="q" type="search" placeholder="作りたいことや技術名でアプリを探す" autocomplete="off" aria-label="作品を検索">
+      <kbd>/</kbd>
+    </div>
+  </div>
+</header>
+
+<section class="cover">
+  <div class="wrap">
+    <p class="eyebrow"><span class="live">Now building</span><span>/ Since 2026</span></p>
+    <h1 class="wordmark">北くん<span class="accent">web</span></h1>
+    <div class="cover-foot">
+      <p class="lead">放課後に考えて、週末にリリースする。<span class="sub">北くんがつくったWebアプリのアーカイブです。</span></p>
+      <div class="stats" id="stats"></div>
+    </div>
+  </div>
+</section>
+
+<section class="index" aria-labelledby="idxTitle">
+  <div class="wrap">
+    <div class="index-head"><h2 id="idxTitle">Index — あいうえお順</h2><p>作品名を押すと、そのカードへ移動します</p></div>
+    <div class="gojuon" id="gojuon"></div>
+  </div>
+</section>
+
+<main id="works">
+  <div class="wrap">
+    <div class="rail">
+      <div class="railgroup"><h2>Category</h2><div class="cats" id="cats"></div></div>
+      <div class="railgroup"><h2>Status</h2><div class="cats" id="statuses"></div></div>
+      <span class="spacer"></span>
+      <select id="sort" aria-label="並び順">
+        <option value="new">新しい順</option>
+        <option value="old">古い順</option>
+        <option value="name">あいうえお順</option>
+      </select>
+      <div id="tags"></div>
+    </div>
+    <div class="listhead">
+      <h2>Works — <span class="count" id="count">0</span></h2>
+      <div class="activefilters" id="active"></div>
+    </div>
+    <div class="list" id="list"></div>
+    <p class="status" id="status"></p>
+  </div>
+</main>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const STATUS = { live: "公開中", dev: "開発中", off: "休止中" };
+  const state = { sites: [], q: "", cat: "", tag: "", status: "", sort: "new", confirmId: null, editId: null, mode: "loading", canWrite: true };
+  let db = null, col = null, pcol = null;
+  const LS = "kitakun-apps-local";
+
+  try { const s = localStorage.getItem("site-index-sort"); if (s) { state.sort = s; $("sort").value = s; } } catch (e) {}
+
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const norm = (s) => String(s ?? "").normalize("NFKC").toLowerCase();
+  const domainOf = (u) => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch (e) { return u; } };
+  const safeUrl = (u) => /^https?:\/\//i.test(u) ? u : "";
+  const hue = (s) => { let h = 0; for (const c of s) h = (h * 31 + c.codePointAt(0)) % 360; return h; };
+
+  function highlight(text, terms) {
+    let out = esc(text);
+    if (!terms.length) return out;
+    const pat = terms.map(t => esc(t).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|");
+    try { out = out.replace(new RegExp(`(${pat})`, "gi"), "<mark>$1</mark>"); } catch (e) {}
+    return out;
+  }
+
+  function filtered() {
+    const terms = norm(state.q).split(/\s+/).filter(Boolean);
+    let list = state.sites.filter(s => {
+      if (state.cat && (s.category || "未分類") !== state.cat) return false;
+      if (state.tag && !(s.tags || []).includes(state.tag)) return false;
+      if (state.status && (s.status || "live") !== state.status) return false;
+      if (!terms.length) return true;
+      const hay = norm([s.title, s.url, s.repo, s.description, s.category, STATUS[s.status || "live"], ...(s.tags || [])].join(" "));
+      return terms.every(t => hay.includes(t));
+    });
+    const by = { new: (a, b) => (b.createdAt || 0) - (a.createdAt || 0), old: (a, b) => (a.createdAt || 0) - (b.createdAt || 0), name: (a, b) => yomiOf(a).localeCompare(yomiOf(b), "ja") };
+    return { list: list.sort(by[state.sort]), terms };
+  }
+
+  const ROWS = [["あ","あいうえおぁぃぅぇぉ"],["か","かきくけこ"],["さ","さしすせそ"],["た","たちつてとっ"],["な","なにぬねの"],["は","はひふへほ"],["ま","まみむめも"],["や","やゆよゃゅょ"],["ら","らりるれろ"],["わ","わをんゎ"]];
+  const toHira = (str) => String(str || "").normalize("NFKC").replace(/[\u30a1-\u30f6]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x60));
+  const yomiOf = (s) => toHira(s.yomi || s.title || "").trim();
+  function rowOf(s) {
+    const c = yomiOf(s).normalize("NFD").replace(/[\u3099\u309a]/g, "").charAt(0);
+    for (const [k, set] of ROWS) if (set.includes(c)) return k;
+    if (/[a-z]/i.test(c)) return "A–Z";
+    return "#";
+  }
+  function renderIndex() {
+    const groups = {};
+    state.sites.forEach(s => { const r = rowOf(s); (groups[r] = groups[r] || []).push(s); });
+    const keys = ROWS.map(r => r[0]).concat(["A–Z", "#"].filter(k => groups[k]));
+    $("gojuon").innerHTML = keys.map(k => {
+      const items = (groups[k] || []).sort((a, b) => yomiOf(a).localeCompare(yomiOf(b), "ja"));
+      return `<div class="gyo${items.length ? "" : " none"}"><h3>${esc(k)}<small>${k.length === 1 ? esc(k) + "行" : ""}${items.length ? " · " + items.length : ""}</small></h3>${items.length ? `<ul>${items.map(s => `<li><button class="jump" type="button" data-jump="${esc(s.id)}"><span class="t">${esc(s.title)}</span>${s._priv ? `<span class="lock">非公開</span>` : ""}${s.yomi ? `<span class="yomi">${esc(s.yomi)}</span>` : ""}</button></li>`).join("")}</ul>` : ""}</div>`;
+    }).join("");
+  }
+  function jumpTo(id) {
+    let el = document.getElementById("app-" + id);
+    if (!el) { state.q = ""; state.cat = ""; state.tag = ""; state.status = ""; $("q").value = ""; render(); el = document.getElementById("app-" + id); }
+    if (!el) return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    el.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+    el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash");
+    const link = el.querySelector(".title"); if (link) setTimeout(() => link.focus({ preventScroll: true }), reduce ? 0 : 500);
+  }
+
+  function render() {
+    renderIndex();
+    // categories
+    const counts = {};
+    state.sites.forEach(s => { const c = s.category || "未分類"; counts[c] = (counts[c] || 0) + 1; });
+    const cats = Object.keys(counts).sort((a, b) => a.localeCompare(b, "ja"));
+    $("cats").innerHTML = [`<button class="cat" type="button" data-cat="" aria-pressed="${!state.cat}"><span>すべて</span><span class="n">${state.sites.length}</span></button>`]
+      .concat(cats.map(c => `<button class="cat" type="button" data-cat="${esc(c)}" aria-pressed="${state.cat === c}"><span>${esc(c)}</span><span class="n">${counts[c]}</span></button>`)).join("");
+    const sc = { live: 0, dev: 0, off: 0 };
+    state.sites.forEach(s => { sc[s.status || "live"] = (sc[s.status || "live"] || 0) + 1; });
+    $("statuses").innerHTML = Object.keys(STATUS).map(k => `<button class="cat" type="button" data-status="${k}" aria-pressed="${state.status === k}"><span>${STATUS[k]}</span><span class="n">${sc[k] || 0}</span></button>`).join("");
+    const techCount = new Set(state.sites.flatMap(s => s.tags || [])).size;
+    $("stats").innerHTML = state.sites.length ? [[state.sites.length,"Works"],[sc.live,"Live"],[sc.dev,"In dev"],[techCount,"Tags"]].map(([n,l]) => `<div class="stat"><b>${String(n).padStart(2, "0")}</b><span>${l}</span></div>`).join("") : "";
+
+    // tags
+    const tagCounts = {};
+    state.sites.forEach(s => (s.tags || []).forEach(t => tagCounts[t] = (tagCounts[t] || 0) + 1));
+    const tags = Object.entries(tagCounts).sort((a, b) => b[1] - a[1]).slice(0, 30);
+    $("tags").innerHTML = tags.length ? `<h2 style="width:100%">タグ</h2>` + tags.map(([t]) => `<button class="chip${state.tag === t ? " on" : ""}" type="button" data-tag="${esc(t)}">#${esc(t)}</button>`).join("") : "";
+
+    // active filters
+    const act = [];
+    if (state.cat) act.push(`<button class="chip on" type="button" data-clear="cat">${esc(state.cat)} ✕</button>`);
+    if (state.tag) act.push(`<button class="chip on" type="button" data-clear="tag">#${esc(state.tag)} ✕</button>`);
+    if (state.status) act.push(`<button class="chip on" type="button" data-clear="status">${STATUS[state.status]} ✕</button>`);
+    $("active").innerHTML = act.join("");
+    $("active").hidden = !act.length;
+
+    const { list, terms } = filtered();
+    $("count").textContent = list.length;
+
+    if (state.mode === "loading" && !state.sites.length) {
+      $("list").innerHTML = `<div class="empty"><strong>読み込み中…</strong>登録したアプリを取得しています。</div>`;
+    } else if (!state.sites.length) {
+      $("list").innerHTML = `<div class="empty"><strong>まだ作品がありません</strong>作品が登録されるとここに並びます。</div>`;
+    } else if (!list.length) {
+      $("list").innerHTML = `<div class="empty"><strong>見つかりませんでした</strong>${state.q ? `「${esc(state.q)}」に一致するアプリはありません。` : "この条件に合うアプリはありません。"}別の言葉で探すか、絞り込みを外してください。</div>`;
+    } else {
+      $("list").innerHTML = list.map((s, i) => {
+        const url = safeUrl(s.url);
+        const d = domainOf(s.url);
+        const letter = (s.title || d || "?").trim().charAt(0).toUpperCase();
+        const h = hue(s.title || d);
+        const made = /^\d{4}-\d{2}$/.test(s.madeAt || "") ? s.madeAt.replace("-", ".") : "";
+        const thumb = /^(thumbs\/)?[a-z0-9-]+\.(jpg|png|webp)$/.test(s.thumb || "") ? s.thumb : "";
+        const st = s.status || "live";
+        const cover = (hide) => `<div class="cover-art"${hide ? " hidden" : ""} style="background:linear-gradient(135deg, hsl(${h} 70% 55%), hsl(${(h + 50) % 360} 75% 45%))"><span class="big">${esc(letter)}</span></div>`;
+        const art = thumb
+          ? `<img src="${esc(thumb)}" alt="" loading="lazy" onerror="this.hidden=true;this.nextElementSibling.hidden=false">${cover(true)}`
+          : cover(false);
+        return `<article class="card" id="app-${esc(s.id)}">
+          <div class="shot">
+            ${art}
+            <div class="badges"><span class="badge st-${esc(st)}">${STATUS[st] || "公開中"}</span>${s._priv ? `<span class="badge st-priv">非公開</span>` : ""}</div>
+            ${url ? `<span class="go" aria-hidden="true">開く ↗</span>` : ""}
+          </div>
+          <div class="cbody">
+            <div class="ctop">
+              ${url ? `<a class="title" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${highlight(s.title || d, terms)}</a>` : `<span class="title">${highlight(s.title || d, terms)}</span>`}
+              ${made ? `<span class="domain">${esc(made)}</span>` : ""}
+            </div>
+            ${s.description ? `<p class="desc">${highlight(s.description, terms)}</p>` : ""}
+            <div class="meta">
+              <button class="chip cat-chip" type="button" data-cat="${esc(s.category || "未分類")}">${highlight(s.category || "未分類", terms)}</button>
+              ${(s.tags || []).map(t => `<button class="chip" type="button" data-tag="${esc(t)}">#${highlight(t, terms)}</button>`).join("")}
+              ${safeUrl(s.repo || "") ? `<a class="src" href="${esc(s.repo)}" target="_blank" rel="noopener noreferrer">source ↗</a>` : ""}
+            </div>
+          </div>
+        </article>`;
+      }).join("");
+    }
+
+  }
+
+  // ---------- storage ----------
+  function readLocal() { try { return JSON.parse(localStorage.getItem(LS) || "[]"); } catch (e) { return []; } }
+  function writeLocal() { try { localStorage.setItem(LS, JSON.stringify(state.sites)); } catch (e) {} }
+
+  async function saveSite(data, id, priv) {
+    if (col) {
+      const target = priv ? pcol : col, other = priv ? col : pcol;
+      const prev = id ? state.sites.find(s => s.id === id) : null;
+      if (id) {
+        await target.doc(id).set(data);
+        if (prev && !!prev._priv !== !!priv) await other.doc(id).delete();
+      } else await target.add(data);
+    } else {
+      const row = { ...data, _priv: !!priv };
+      if (id) state.sites = state.sites.map(s => s.id === id ? { ...row, id } : s);
+      else state.sites.push({ ...row, id: "l" + Date.now() + Math.random().toString(36).slice(2, 6) });
+      writeLocal(); render();
+    }
+  }
+  async function removeSite(id) {
+    const s = state.sites.find(x => x.id === id);
+    if (col) await (s && s._priv ? pcol : col).doc(id).delete();
+    else { state.sites = state.sites.filter(s => s.id !== id); writeLocal(); render(); }
+  }
+
+  function useLocal(msg) {
+    state.mode = "local";
+    state.sites = readLocal();
+    $("status").textContent = msg;
+    render();
+  }
+
+  function init() {
+    try { state.sites = JSON.parse(document.getElementById("apps-data").textContent); }
+    catch (e) { state.sites = []; $("status").textContent = "作品データを読み込めませんでした。"; }
+    state.mode = "static";
+    render();
+  }
+
+
+  // ---------- interactions ----------
+  document.addEventListener("click", async (e) => {
+    const t = e.target.closest("button");
+    if (!t) return;
+    if (t.dataset.cat !== undefined && !t.dataset.act) { state.cat = state.cat === t.dataset.cat ? "" : t.dataset.cat; state.confirmId = null; render(); return; }
+    if (t.dataset.status !== undefined) { state.status = state.status === t.dataset.status ? "" : t.dataset.status; render(); return; }
+    if (t.dataset.tag !== undefined) { state.tag = state.tag === t.dataset.tag ? "" : t.dataset.tag; render(); return; }
+    if (t.dataset.jump) { jumpTo(t.dataset.jump); return; }
+    if (t.dataset.clear) { state[t.dataset.clear] = ""; render(); return; }
+  });
+  let qt;
+  $("q").addEventListener("input", (e) => { clearTimeout(qt); qt = setTimeout(() => { state.q = e.target.value; render(); }, 80); });
+  $("sort").addEventListener("change", (e) => { state.sort = e.target.value; try { localStorage.setItem("site-index-sort", state.sort); } catch (err) {} render(); });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "/" && document.activeElement.tagName !== "INPUT" && document.activeElement.tagName !== "TEXTAREA") { e.preventDefault(); $("q").focus(); }
+    if (e.key === "Escape" && document.activeElement === $("q")) { $("q").value = ""; state.q = ""; render(); }
+  });
+
+  init();
+})();
+</script>
+
+</body>
+</html>
