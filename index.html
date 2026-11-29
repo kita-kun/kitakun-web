@@ -164,6 +164,21 @@ mark { background: var(--mark); color: inherit; border-radius: 3px; padding: 0 2
 @keyframes flash { 0%, 30% { border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft), 0 22px 40px -24px rgba(15,17,30,.45); } 100% { box-shadow: none; } }
 @media (max-width: 760px) { .gojuon { grid-template-columns: repeat(2, minmax(0, 1fr)); } .gyo.none { display: none; } }
 
+/* ---- contact ---- */
+.contact { padding-block: 8px 96px; scroll-margin-top: 80px; }
+.contact .note { margin-top: 10px; }
+.contact-inner { border-top: 1px solid var(--ink); padding-top: 22px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 32px; align-items: start; }
+.contact h2 { margin: 0 0 6px; font-family: var(--font-display); font-weight: 800; font-size: clamp(1.6rem, 4vw, 2.4rem); letter-spacing: -.03em; line-height: 1.1; }
+.contact .eyebrow2 { font-family: var(--font-mono); font-size: .72rem; letter-spacing: .1em; color: var(--muted); text-transform: uppercase; margin: 0 0 10px; }
+.contact p { margin: 0 0 14px; color: var(--muted); max-width: 30em; }
+.contact .note { font-size: .8rem; }
+.formframe { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; min-width: 0; }
+.formframe iframe { display: block; width: 100%; height: 1150px; border: 0; background: #fff; }
+.contact-link { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; }
+.navlink { color: var(--ink); text-decoration: none; font-size: .9rem; white-space: nowrap; padding: 8px 4px; }
+.navlink:hover { color: var(--accent); }
+@media (max-width: 760px) { .contact-inner { grid-template-columns: 1fr; gap: 18px; } .formframe iframe { height: 1300px; } }
+
 .empty { grid-column: 1 / -1; padding: 64px 24px; text-align: center; color: var(--muted); border-bottom: 1px solid var(--line); }
 .empty strong { display: block; color: var(--ink); font-size: 1.1rem; margin-bottom: 4px; }
 .status { font-family: var(--font-mono); font-size: .74rem; color: var(--muted); margin-top: 18px; }
@@ -276,6 +291,7 @@ label.check input { width: auto; accent-color: var(--accent); }
       <input id="q" type="search" placeholder="作りたいことや技術名でアプリを探す" autocomplete="off" aria-label="作品を検索">
       <kbd>/</kbd>
     </div>
+    <a class="navlink" href="#contact">お問い合わせ</a>
   </div>
 </header>
 
@@ -318,6 +334,19 @@ label.check input { width: auto; accent-color: var(--accent); }
     <p class="status" id="status"></p>
   </div>
 </main>
+
+<section class="contact" id="contact" aria-labelledby="contactTitle">
+  <div class="wrap contact-inner">
+    <div>
+      <p class="eyebrow2">Contact</p>
+      <h2 id="contactTitle">お問い合わせ</h2>
+      <p>アプリの感想や不具合の報告、「こんなアプリがほしい」などのアイデアを気軽に送ってください。返信が必要なときは、返信先のメールアドレスも書いてください。</p>
+      <a class="btn primary contact-link" href="https://docs.google.com/forms/d/e/1FAIpQLScd_6PnBz0ifdkPKU5KrpaiNXlibitWsXVRV0xPgkiIvyHXxg/viewform" target="_blank" rel="noopener noreferrer">お問い合わせフォームを開く ↗</a>
+      <p class="note">フォームが表示されないときは、上のボタンから別のタブで開けます。</p>
+    </div>
+    <div class="formframe"><iframe src="https://docs.google.com/forms/d/e/1FAIpQLScd_6PnBz0ifdkPKU5KrpaiNXlibitWsXVRV0xPgkiIvyHXxg/viewform?embedded=true" title="お問い合わせフォーム" loading="lazy">読み込んでいます…</iframe></div>
+  </div>
+</section>
 
 <script>
 (() => {
